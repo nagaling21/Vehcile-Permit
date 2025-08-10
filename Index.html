@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Office Belagavi - Vehicle Permit Checker</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f8fafc;
+        text-align: center;
+        padding: 20px;
+        color: #222;
+    }
+    h1 {
+        color: #2c5282;
+    }
+    .container {
+        background: #ffffff;
+        max-width: 500px;
+        margin: auto;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+    }
+    input, button {
+        padding: 10px;
+        margin: 5px 0;
+        font-size: 16px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+    button {
+        background: #2b6cb0;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #2c5282;
+    }
+    .result {
+        margin-top: 20px;
+        font-size: 18px;
+        padding: 10px;
+        border-radius: 10px;
+    }
+    .permitted {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+    .not-permitted {
+        background: #fed7d7;
+        color: #742a2a;
+    }
+</style>
+</head>
+<body>
+
+<h1>🚚 Food Office Belagavi<br>Vehicle Permit Checker</h1>
+
+<div class="container">
+    <input type="text" id="vehicleInput" placeholder="Enter Vehicle Number" />
+    <br>
+    <button onclick="checkPermit()">Check Permit</button>
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+let vehicleList = {};
+
+// CHANGE THIS LINK to your GitHub CSV file URL after upload
+const csvURL = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/vehicles.csv";
+
+// Load CSV from GitHub
+fetch(csvURL)
+    .then(response => {
+        if (!response.ok) throw new Error("CSV not found");
+        return response.text();
+    })
+    .then(data => {
+        parseCSV(data);
+        console.log("✅ Vehicle list loaded from GitHub");
+    })
+    .catch(error => {
+        console.error("❌ Error loading CSV:", error);
+    });
+
+function parseCSV(text) {
+    vehicleList = {};
+    const rows = text.trim().split("\n");
+    rows.forEach(row => {
+        const cols = row.split(",");
+        if (cols.length >= 3) {
+            const taluk = cols[0].trim();
+            const vehicleNumber = cols[1].trim().toUpperCase();
+            const contractor = cols[2].trim();
+            vehicleList[vehicleNumber] = { taluk, contractor };
+        }
+    });
+}
+
+function checkPermit() {
+    const input = document.getElementById("vehicleInput").value.trim().toUpperCase();
+    const resultDiv = document.getElementById("result");
+
+    if (Object.keys(vehicleList).length === 0) {
+        resultDiv.innerHTML = "⚠️ Vehicle list not loaded yet. Try again.";
+        resultDiv.className = "result not-permitted";
+        return;
+    }
+
+    if (input === "") {
+        resultDiv.innerHTML = "⚠️ Please enter a vehicle number.";
+        resultDiv.className = "result not-permitted";
+        return;
+    }
+
+    if (vehicleList[input]) {
+        resultDiv.innerHTML = `
+            ✅ <strong>PERMITTED - UNLOAD</strong> <br>
+            🚜 Vehicle: <b>${input}</b> <br>
+            🏛️ Taluk: <b>${vehicleList[input].taluk}</b> <br>
+            👷 Contractor: <b>${vehicleList[input].contractor}</b>
+        `;
+        resultDiv.className = "result permitted";
+    } else {
+        resultDiv.innerHTML = `
+            ❌ <strong>NOT PERMITTED</strong> <br>
+            🚚 Vehicle: <b>${input}</b>
+        `;
+        resultDiv.className = "result not-permitted";
+    }
+}
+</script>
+
+</body>
+</html>
